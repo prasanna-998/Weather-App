@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyFlow | Premium Weather Dashboard</title>
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons for UI -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="weather-clear-day">
+  <div class="background-overlay"></div>
+  
+  <div class="dashboard-container">
+    <!-- Header/Search Section -->
+    <header class="app-header">
+      <div class="logo">
+        <i class="fa-solid fa-cloud-sun logo-icon"></i>
+        <h1>Sky<span>Flow</span></h1>
+      </div>
+      
+      <div class="search-wrapper">
+        <div class="search-bar">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" id="cityInput" placeholder="Search for a city..." autocomplete="off">
+          <button id="clearSearchBtn" class="icon-btn hidden" title="Clear search">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+          <button id="gpsBtn" class="icon-btn" title="Use current location">
+            <i class="fa-solid fa-location-crosshairs"></i>
+          </button>
+        </div>
+        <!-- Autocomplete Dropdown -->
+        <div id="autocompleteDropdown" class="autocomplete-dropdown hidden"></div>
+      </div>
+
+      <div class="unit-toggle-wrapper">
+        <span class="unit-label">°C</span>
+        <label class="switch">
+          <input type="checkbox" id="unitToggle">
+          <span class="slider round"></span>
+        </label>
+        <span class="unit-label">°F</span>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="dashboard-content">
+      <!-- Loading Overlay -->
+      <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p>Fetching weather data...</p>
+      </div>
+
+      <!-- Error Toast -->
+      <div id="errorToast" class="error-toast hidden">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span id="errorMessage">City not found. Please try again.</span>
+        <button id="closeErrorBtn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="grid-layout">
+        <!-- Column 1: Current Weather & Hourly -->
+        <section class="main-panel">
+          <!-- Current Weather Card -->
+          <div class="glass-card current-weather-card">
+            <button id="favoriteBtn" class="favorite-btn" title="Add to favorites">
+              <i class="fa-regular fa-star"></i>
+            </button>
+            
+            <div class="current-main">
+              <div class="location-time">
+                <h2 id="locationName">New York, US</h2>
+                <p id="localDateTime">Sunday, July 12 | Local Time: 12:00 PM</p>
+              </div>
+              <div class="weather-display">
+                <div class="temp-wrapper">
+                  <span id="currentTemp">24</span><span class="degree-symbol">°</span>
+                </div>
+                <div class="condition-wrapper">
+                  <div id="weatherIconContainer" class="weather-icon-large">
+                    <!-- SVG Weather Icon injected by JavaScript -->
+                  </div>
+                  <p id="weatherCondition">Partly Cloudy</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="temp-extremes">
+              <span><i class="fa-solid fa-arrow-up"></i> Max: <strong id="todayMaxTemp">26°</strong></span>
+              <span><i class="fa-solid fa-arrow-down"></i> Min: <strong id="todayMinTemp">18°</strong></span>
+            </div>
+          </div>
+
+          <!-- Hourly Forecast Card -->
+          <div class="glass-card hourly-forecast-card">
+            <h3><i class="fa-regular fa-clock"></i> 24-Hour Forecast</h3>
+            <div id="hourlyContainer" class="hourly-container">
+              <!-- Hourly items injected by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Column 2: Highlights / Detailed Metrics -->
+        <section class="side-panel">
+          <div class="glass-card metrics-card">
+            <h3><i class="fa-solid fa-chart-simple"></i> Today's Highlights</h3>
+            <div class="metrics-grid">
+              
+              <!-- Metric 1: Apparent Temp -->
+              <div class="metric-item">
+                <div class="metric-icon"><i class="fa-solid fa-temperature-half"></i></div>
+                <div class="metric-data">
+                  <span class="metric-title">Feels Like</span>
+                  <span class="metric-value" id="feelsLikeVal">25°C</span>
+                </div>
+              </div>
+
+              <!-- Metric 2: Humidity -->
+              <div class="metric-item">
+                <div class="metric-icon"><i class="fa-solid fa-droplet"></i></div>
+                <div class="metric-data">
+                  <span class="metric-title">Humidity</span>
+                  <span class="metric-value" id="humidityVal">64%</span>
+                </div>
+              </div>
+
+              <!-- Metric 3: Wind -->
+              <div class="metric-item">
+                <div class="metric-icon"><i class="fa-solid fa-wind"></i></div>
+                <div class="metric-data">
+                  <span class="metric-title">Wind Speed</span>
+                  <span class="metric-value" id="windVal">12 km/h</span>
+                </div>
+              </div>
+
+              <!-- Metric 4: UV Index -->
+              <div class="metric-item">
+                <div class="metric-icon"><i class="fa-solid fa-sun"></i></div>
+                <div class="metric-data">
+                  <span class="metric-title">UV Index</span>
+                  <span class="metric-value" id="uvVal">4 (Mod)</span>
+                </div>
+              </div>
+
+              <!-- Metric 5: Air Quality Index -->
+              <div class="metric-item full-width-metric">
+                <div class="metric-icon"><i class="fa-solid fa-wind-dust"></i><i class="fa-solid fa-leaf"></i></div>
+                <div class="metric-data">
+                  <div class="aqi-header">
+                    <span class="metric-title">Air Quality Index (AQI)</span>
+                    <span class="aqi-badge status-good" id="aqiBadge">Good (22)</span>
+                  </div>
+                  <div class="aqi-bar-container">
+                    <div id="aqiProgress" class="aqi-progress" style="width: 22%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Metric 6: Sun Cycle -->
+              <div class="metric-item full-width-metric sun-cycle-item">
+                <div class="sun-cycle-col">
+                  <i class="fa-solid fa-mountain-sun sun-icon rise"></i>
+                  <div>
+                    <span class="metric-title">Sunrise</span>
+                    <span class="metric-value" id="sunriseVal">05:42 AM</span>
+                  </div>
+                </div>
+                <div class="sun-cycle-col">
+                  <i class="fa-solid fa-mountain-sun sun-icon set"></i>
+                  <div>
+                    <span class="metric-title">Sunset</span>
+                    <span class="metric-value" id="sunsetVal">08:24 PM</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 7-Day Forecast Card -->
+          <div class="glass-card daily-forecast-card">
+            <h3><i class="fa-regular fa-calendar-days"></i> 7-Day Forecast</h3>
+            <div id="dailyContainer" class="daily-container">
+              <!-- Daily items injected by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Column 3: Favorites & Recents Drawer/Widget -->
+        <section class="favorites-panel">
+          <div class="glass-card favorites-card">
+            <h3><i class="fa-solid fa-star"></i> Favorite Locations</h3>
+            <div id="favoritesList" class="favorites-list">
+              <p class="empty-state">No favorites saved yet. Click the star icon on any city to save it.</p>
+            </div>
+          </div>
+
+          <div class="glass-card recents-card">
+            <h3><i class="fa-solid fa-history"></i> Recent Searches</h3>
+            <div id="recentsList" class="recents-list">
+              <!-- Recents injected by JS -->
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 SkyFlow Weather. Designed by <strong>Prasanna Behera</strong> (<a href="mailto:prasannajit212@gmail.com">prasannajit212@gmail.com</a>).</p>
+      <p>Powered by Open-Meteo API.</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
